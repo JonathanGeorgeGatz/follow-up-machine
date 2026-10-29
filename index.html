@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Follow-Up Machine</title>
+<style>
+:root{--ink:#22262B;--dim:#6A7480;--line:#D9D5CB;--paper:#F6F4EE;--panel:#FFFFFF;--acc:#5B4A8A;--warn:#A4312A;--ok:#2F6B4F;--gold:#8C6D1F;
+--mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);padding:26px 30px 60px}
+h1{font-size:26px;letter-spacing:-.01em}
+h1 small{font-size:14px;color:var(--dim);font-weight:400;margin-left:10px}
+.sub{color:var(--dim);font-size:14px;margin:4px 0 16px}
+#banner{display:none;background:var(--warn);color:#fff;font-weight:800;font-size:19px;padding:12px 18px;border-radius:10px;margin:0 0 16px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+textarea{width:100%;height:110px;font:12px/1.4 var(--mono);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
+label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:5px}
+.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.bar .f{display:flex;flex-direction:column;gap:5px}
+input[type=number],select{font:15px var(--sans);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:92px}
+select{width:120px}
+button{font:15px/1 var(--sans);font-weight:700;padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--dim)}
+#fict{display:none;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:7px;padding:4px 10px}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tile .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tile .v{font-size:30px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;padding:2px 0}
+.tile .s{font-size:12px;color:var(--dim);margin-top:3px}
+.tile.hot .v{color:var(--acc)} .tile.urgent .v{color:var(--warn)} .tile.cold .v{color:var(--dim)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+section h2{font-size:17px;margin-bottom:4px}
+section h2 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:var(--gold);border-radius:7px;padding:2px 8px;vertical-align:2px;margin-left:8px}
+section .why{font-size:13px;color:var(--dim);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:5px 8px;border-bottom:2px solid var(--line)}
+td{padding:7px 8px;border-top:1px solid #ECE8DF;font-variant-numeric:tabular-nums;vertical-align:top}
+td.n,th.n{text-align:right}
+tr.qrow{cursor:pointer}
+tr.qrow:hover td{background:#5B4A8A0D}
+.draft{display:none;background:#F2EFF8;border:1px solid #D8D0E8;border-radius:9px;padding:10px 14px;font-size:14px;margin:4px 0 6px;white-space:pre-wrap}
+.draft b{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:5px}
+.days{font-weight:800} .days.late{color:var(--warn)}
+#winSec .row{display:grid;grid-template-columns:110px 1fr 120px;gap:12px;align-items:center;margin:8px 0}
+#winSec .barw{height:22px;background:#EDEAE2;border-radius:6px;overflow:hidden}
+#winSec .fill{height:100%;background:var(--acc);border-radius:6px}
+#winSec .pct{font-weight:800;font-variant-numeric:tabular-nums}
+.muted{color:var(--dim)}
+#recon{font:13.5px/1.7 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+#recon .ok{color:var(--ok);font-weight:700} #recon .bad{color:var(--warn);font-weight:700}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:7px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.pill.prov{color:#fff;background:var(--gold)}
+footer{margin-top:24px;font-size:12.5px;color:var(--dim)}
+@media (max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<h1>The Follow-Up Machine <small>the quotes you sent, and who to nudge today</small></h1>
+<div class="sub">Everything runs in this page. Nothing you paste leaves your machine, and the drafts send nothing — you copy, you decide. <span id="fict">fictional sample data</span></div>
+<div id="banner"></div>
+<div class="wrap">
+  <div><label>quotes export (CSV: Quote, Customer, Email, Job, Amount, Sent, Status, Decided)</label><textarea id="qcsv" spellcheck="false"></textarea></div>
+  <div><label>activity export (CSV: Date, Quote, Direction, Type, Note)</label><textarea id="acsv" spellcheck="false"></textarea></div>
+</div>
+<div class="bar">
+  <button id="sample">Load the sample business</button>
+  <button id="go" class="primary">Run it</button>
+  <div class="f"><label for="s_nudge">nudge after (quiet days)</label><input id="s_nudge" type="number" value="4" min="1"></div>
+  <div class="f"><label for="s_dead">gone cold after (days)</label><input id="s_dead" type="number" value="45" min="5"></div>
+  <div class="f"><label for="s_top">list length</label><input id="s_top" type="number" value="8" min="1"></div>
+  <div class="f"><label for="s_tone">draft tone</label><select id="s_tone"><option value="plain">plain</option><option value="friendly">friendly</option><option value="brief">brief</option></select></div>
+  <button id="dl">Download today's list (CSV)</button>
+  <span class="note" id="asof"></span>
+</div>
+<div id="out" style="display:none">
+<div id="tiles">
+  <div class="tile hot"><div class="k">Waiting on a nudge</div><div class="v" id="t_nudge">—</div><div class="s" id="t_nudge_s"></div></div>
+  <div class="tile urgent"><div class="k">Answer these first</div><div class="v" id="t_ans">—</div><div class="s" id="t_ans_s"></div></div>
+  <div class="tile"><div class="k">Open pipeline</div><div class="v" id="t_open">—</div><div class="s" id="t_open_s"></div></div>
+  <div class="tile cold"><div class="k">Gone cold</div><div class="v" id="t_dead">—</div><div class="s" id="t_dead_s"></div></div>
+</div>
+<section id="ansSec"><h2>Answer these first <span class="tag">their move came last</span></h2>
+<div class="why">They asked you something and nobody has replied. A nudge here would read as not listening.</div>
+<table><thead><tr><th>Customer</th><th>Job</th><th class="n">Quote</th><th class="n">Waiting</th><th>What they asked</th></tr></thead><tbody id="answerT"></tbody></table></section>
+<section id="nudgeSec"><h2>Nudge today <span class="pill prov" id="nshow"></span></h2>
+<div class="why">Open quotes where the last word was yours and the silence has passed your nudge window. Click a row for a draft.</div>
+<table><thead><tr><th>Customer</th><th>Job</th><th class="n">Quote</th><th class="n">Quiet</th><th class="n">Sent</th></tr></thead><tbody id="nudgeT"></tbody></table></section>
+<section id="winSec"><h2>Does nudging pay? <span class="pill prov" id="prov" style="display:none">provisional — thin history</span></h2>
+<div class="why" id="winwhy"></div><div id="winRows"></div></section>
+<section id="ageSec"><h2>Open quotes by silence</h2>
+<table><thead><tr><th>Quiet for</th><th class="n">Quotes</th><th class="n">Money</th></tr></thead><tbody id="ageT"></tbody></table></section>
+<section id="deadSec"><h2>Gone cold</h2><div class="why" id="deadwhy"></div><table><tbody id="deadT"></tbody></table></section>
+<section id="refSec"><h2>Rows this page refused</h2>
+<div class="why">A row that can't be trusted is refused and listed — never silently swallowed. Superseded quotes (a rebid replaced them) are listed too.</div>
+<table><thead><tr><th>File</th><th class="n">Line</th><th>Quote</th><th>Reason</th></tr></thead><tbody id="refusedT"></tbody></table></section>
+<div id="recon"></div>
+</div>
+<footer>The Follow-Up Machine · built on "Build It With AI" · one file, no internet, no account. Sample business (Tidewater Deck &amp; Rail Co.) is fictional; all addresses @example.com.</footer>
+<script>// The Follow-Up Machine — final engine (Episode 14). All money in integer cents.
+// window.FM.analyze(quotesCsv, activityCsv, settings) -> report object.
+(function (root) {
+  "use strict";
+  const DAY = 86400000;
+  const DEF = { nudgeDays: 4, deadDays: 45, topN: 8, tone: "plain" };
+
+  function splitCsv(text) {
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r[0] || "").trim() !== "");
+  }
+
+  function parseDate(s) {
+    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(s || "");
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return null;
+    const t = Date.UTC(y, mo - 1, d);
+    const dt = new Date(t);
+    if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null; // impossible date
+    return t;
+  }
+  function cents(s) {
+    const m = /^\s*\$?\s*(-?)([0-9][0-9,]*)(?:\.([0-9]{2}))?\s*$/.exec(s || "");
+    if (!m) return null;
+    const sign = m[1] === "-" ? -1 : 1;
+    const whole = parseInt(m[2].replace(/,/g, ""), 10);
+    const frac = m[3] ? parseInt(m[3], 10) : 0;
+    return sign * (whole * 100 + frac);
+  }
+  const fmtDate = t => { const d = new Date(t); const MO = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return MO[d.getUTCMonth()] + " " + d.getUTCDate(); };
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+
+  const STATUSES = { SENT: 1, VIEWED: 1, ACCEPTED: 1, DECLINED: 1 };
+
+  function draft(tone, qr) {
+    const first = qr.customer.split(/\s+/)[0];
+    const amt = "$" + (qr.amount / 100).toLocaleString("en-US", { minimumFractionDigits: 2 });
+    const when = fmtDate(qr.sent);
+    if (tone === "brief")
+      return `Hi ${first} — checking in on the ${qr.job} quote (${amt}, sent ${when}). Still want it on the calendar? Happy to answer anything.`;
+    if (tone === "friendly")
+      return `Hi ${first}, hope the week's going well. I wanted to circle back on the ${qr.job} quote I sent over on ${when} — it's ${amt} as written, and that number holds for another couple of weeks. If anything about the scope or the price isn't sitting right, tell me and I'll rework it. No pressure either way; I'd just rather hear a no than silence.`;
+    return `Hi ${first} — following up on the ${qr.job} quote from ${when} (${amt}). If you have questions about the scope or the price, I'm glad to walk through it. If the timing moved, say the word and I'll hold the number. And if you went another way, that's useful to know too.`;
+  }
+
+  function analyze(quotesCsv, activityCsv, settings) {
+    const S = Object.assign({}, DEF, settings || {});
+    const refused = [];           // {file, line, id, reason}
+    const qRows = splitCsv(quotesCsv);
+    const aRows = splitCsv(activityCsv);
+    const qHead = qRows[0].map(s => s.trim().toLowerCase());
+    const aHead = aRows[0].map(s => s.trim().toLowerCase());
+    const qi = n => qHead.indexOf(n);
+    const ai = n => aHead.indexOf(n);
+
+    const quotes = new Map();     // id -> record
+    let quoteDataRows = 0;
+    for (let r = 1; r < qRows.length; r++) {
+      const row = qRows[r]; quoteDataRows++;
+      const line = r + 1;
+      const id = (row[qi("quote")] || "").trim();
+      const customer = (row[qi("customer")] || "").trim();
+      const job = (row[qi("job")] || "").trim();
+      const amount = cents(row[qi("amount")]);
+      const sent = parseDate(row[qi("sent")]);
+      const statusRaw = (row[qi("status")] || "").trim();
+      const status = statusRaw.toUpperCase();
+      const decidedRaw = (row[qi("decided")] || "").trim();
+      const decided = decidedRaw ? parseDate(decidedRaw) : null;
+      if (!id) { refused.push({ file: "quotes.csv", line, id: "(blank)", reason: "no quote id" }); continue; }
+      if (quotes.has(id)) { refused.push({ file: "quotes.csv", line, id, reason: "duplicate id — the first row was kept" }); continue; }
+      if (amount === null) { refused.push({ file: "quotes.csv", line, id, reason: "amount unreadable: “" + (row[qi("amount")] || "") + "”" }); continue; }
+      if (sent === null) { refused.push({ file: "quotes.csv", line, id, reason: "sent date unreadable: “" + (row[qi("sent")] || "") + "”" }); continue; }
+      if (!STATUSES[status]) { refused.push({ file: "quotes.csv", line, id, reason: "status “" + statusRaw + "” is not one this tool knows" }); continue; }
+      if ((status === "ACCEPTED" || status === "DECLINED") && decided === null) {
+        refused.push({ file: "quotes.csv", line, id, reason: "decided quote with no readable decision date" }); continue;
+      }
+      quotes.set(id, { id, customer, job, amount, sent, status, decided, events: [] });
+    }
+
+    // activity
+    let actDataRows = 0; const actRefused = [];
+    for (let r = 1; r < aRows.length; r++) {
+      const row = aRows[r]; actDataRows++;
+      const line = r + 1;
+      const date = parseDate(row[ai("date")]);
+      const id = (row[ai("quote")] || "").trim();
+      const dir = (row[ai("direction")] || "").trim().toUpperCase();
+      const type = (row[ai("type")] || "").trim().toLowerCase();
+      const note = (row[ai("note")] || "").trim();
+      if (date === null) { actRefused.push({ file: "activity.csv", line, id, reason: "date unreadable" }); continue; }
+      if (dir !== "OUT" && dir !== "IN") { actRefused.push({ file: "activity.csv", line, id, reason: "direction “" + (row[ai("direction")] || "") + "” is not OUT or IN" }); continue; }
+      if (!quotes.has(id)) { actRefused.push({ file: "activity.csv", line, id, reason: "no quote with this id" }); continue; }
+      quotes.get(id).events.push({ date, dir, type, note });
+    }
+    for (const q of quotes.values()) q.events.sort((a, b) => a.date - b.date);
+
+    // revisions supersede their parent: Q-1234R replaces Q-1234
+    const superseded = [];
+    for (const q of quotes.values()) {
+      const m = /^(.*\d)R$/.exec(q.id);
+      if (m && quotes.has(m[1])) {
+        const parent = quotes.get(m[1]);
+        if (!parent.sup) { parent.sup = q.id; superseded.push(parent); }
+      }
+    }
+
+    // reference "today" = newest readable date anywhere
+    let today = 0;
+    for (const q of quotes.values()) {
+      today = Math.max(today, q.sent, q.decided || 0);
+      for (const e of q.events) today = Math.max(today, e.date);
+    }
+
+    const open = [], won = [], lost = [];
+    for (const q of quotes.values()) {
+      if (q.sup) continue;
+      if (q.status === "ACCEPTED") won.push(q);
+      else if (q.status === "DECLINED") lost.push(q);
+      else open.push(q);
+    }
+
+    // open-quote state: last event (send counts as an OUT event), court, days quiet
+    for (const q of open) {
+      let last = { date: q.sent, dir: "OUT", type: "sent", note: "quote sent" };
+      for (const e of q.events) {
+        if (e.date > last.date || (e.date === last.date && e.dir === "IN")) last = e;
+      }
+      q.last = last;
+      q.court = last.dir === "OUT" ? "theirs" : "ours";
+      q.daysQuiet = Math.round((today - last.date) / DAY);
+      q.daysSinceSent = Math.round((today - q.sent) / DAY);
+    }
+
+    const dead = open.filter(q => q.daysQuiet >= S.deadDays);
+    const live = open.filter(q => q.daysQuiet < S.deadDays);
+    const answerFirst = live.filter(q => q.court === "ours").sort((a, b) => b.daysQuiet - a.daysQuiet);
+    const nudge = live.filter(q => q.court === "theirs" && q.daysQuiet >= S.nudgeDays)
+      .sort((a, b) => b.amount - a.amount);
+    for (const q of nudge) q.draft = draft(S.tone, q);
+
+    const sum = arr => arr.reduce((s, q) => s + q.amount, 0);
+    const buckets = [["0–3", 0, 3], ["4–7", 4, 7], ["8–14", 8, 14], ["15–30", 15, 30], ["31+", 31, 1e9]]
+      .map(([label, lo, hi]) => {
+        const qs = open.filter(q => q.daysQuiet >= lo && q.daysQuiet <= hi);
+        return { label, count: qs.length, total: sum(qs) };
+      });
+
+    // win-rate by first OUT follow-up (decided pool, same-day decisions excluded)
+    const decided = won.concat(lost);
+    const pool = decided.filter(q => q.decided > q.sent);
+    const excludedSameDay = decided.length - pool.length;
+    const wb = [["1–3 days", 1, 3], ["4–7 days", 4, 7], ["8+ days", 8, 1e9], ["never", null, null]]
+      .map(([label, lo, hi]) => ({ label, lo, hi, total: 0, won: 0 }));
+    for (const q of pool) {
+      const f = q.events.find(e => e.dir === "OUT" && e.date > q.sent && e.date <= q.decided);
+      let b;
+      if (!f) b = wb[3];
+      else {
+        const d = Math.round((f.date - q.sent) / DAY);
+        b = d <= 3 ? wb[0] : d <= 7 ? wb[1] : wb[2];
+      }
+      b.total++; if (q.status === "ACCEPTED") b.won++;
+    }
+    for (const b of wb) b.rate = b.total ? Math.round(100 * b.won / b.total) : null;
+    const winProvisional = pool.length < 25;
+
+    // reconciliation
+    const refusedAll = refused.concat(actRefused);
+    const rowsTie = open.length + won.length + lost.length + superseded.length + refused.length === quoteDataRows;
+    const parsedMoney = sum(open) + sum(won) + sum(lost) + sum(superseded);
+    let moneyIn = 0;
+    for (const q of quotes.values()) moneyIn += q.amount;
+    const moneyTie = parsedMoney === moneyIn;
+    const refusedShare = quoteDataRows ? Math.round(1000 * refused.length / quoteDataRows) / 10 : 0;
+    const trusted = rowsTie && moneyTie && refusedShare <= 5;
+
+    return {
+      today, todayIso: iso(today), settings: S,
+      counts: { quoteRows: quoteDataRows, actRows: actDataRows, open: open.length, won: won.length, lost: lost.length, superseded: superseded.length, refusedQuotes: refused.length, refusedAct: actRefused.length, dead: dead.length, excludedSameDay },
+      money: { open: sum(open), won: sum(won), lost: sum(lost), superseded: sum(superseded), nudge: sum(nudge), answerFirst: sum(answerFirst), dead: sum(dead) },
+      nudge: nudge.map(q => ({ id: q.id, customer: q.customer, job: q.job, amount: q.amount, sent: q.sent, sentLabel: fmtDate(q.sent), daysQuiet: q.daysQuiet, lastType: q.last.type, draft: q.draft })),
+      answerFirst: answerFirst.map(q => ({ id: q.id, customer: q.customer, job: q.job, amount: q.amount, daysQuiet: q.daysQuiet, note: q.last.note })),
+      dead: dead.map(q => ({ id: q.id, customer: q.customer, job: q.job, amount: q.amount, daysQuiet: q.daysQuiet })),
+      buckets, winBuckets: wb.map(b => ({ label: b.label, total: b.total, won: b.won, rate: b.rate })), winProvisional, winPool: pool.length,
+      superseded: superseded.map(q => ({ id: q.id, by: q.sup, amount: q.amount })),
+      refused, actRefused,
+      recon: { rowsTie, moneyTie, trusted, refusedShare, quoteRows: quoteDataRows, open: open.length, won: won.length, lost: lost.length, superseded: superseded.length, refused: refused.length, moneyIn, parsedMoney }
+    };
+  }
+
+  root.FM = { analyze, _cents: cents, _parseDate: parseDate };
+})(typeof window !== "undefined" ? window : (typeof module !== "undefined" ? module.exports : this));
+
+</script>
+<script>
+const SAMPLE_Q = "Quote,Customer,Email,Job,Amount,Sent,Status,Decided\nQ-3129,June Paquette,june.paquette@example.com,railing swap to cable,4550.00,2026-10-10,VIEWED,\nQ-3066,Jade Aldana,jade.aldana@example.com,gate + latch set,1386.00,2026-08-02,ACCEPTED,2026-08-09\nQ-3085,Walt Whitaker,walt.whitaker@example.com,second-story deck,12215.00,2026-09-07,DECLINED,2026-09-23\nQ-3058,Stan Snow,stan.snow@example.com,gate + latch set,1111.00,2026-08-21,DECLINED,2026-09-04\nQ-3090,Margo Mercer,margo.mercer@example.com,pergola over patio,6367.00,2026-07-19,DECLINED,2026-08-06\nQ-3119,Harvey Brink,harvey.brink@example.com,stair rebuild + landing,3144.00,2026-08-07,ACCEPTED,2026-08-07\nQ-3034,Harvey Garrity,harvey.garrity@example.com,pergola over patio,5140.00,2026-08-08,ACCEPTED,2026-08-17\nQ-3003,Pete Pruitt,pete.pruitt@example.com,cedar privacy fence - 80 ft,5570.00,2026-09-20,ACCEPTED,2026-09-28\nQ-3174,Priya Duvall,priya.duvall@example.com,cedar privacy fence - 80 ft,8298.00,2026-09-11,SENT,\nQ-3037,Reuben Stanton,reuben.stanton@example.com,stair rebuild + landing,3099.00,2026-08-02,ACCEPTED,2026-08-06\nQ-3045,Lionel Snow,lionel.snow@example.com,cedar privacy fence - 80 ft,5590.00,2026-09-14,DECLINED,2026-09-26\nQ-3030,Edie Toledo,edie.toledo@example.com,cedar privacy fence - 80 ft,8037.00,2026-06-29,DECLINED,2026-07-07\nQ-3191,Harvey Toledo,harvey.toledo@example.com,railing swap to cable,5177.00,2026-09-25,SENT,\nQ-3206,Hank Jaffe,hank.jaffe@example.com,gate + latch set,1309.00,2026-10-04,VIEWED,\nQ-3033,Miles Delgado,miles.delgado@example.com,deck re-stain + seal,2382.00,2026-08-29,DECLINED,2026-09-09\nQ-3011,Clint Okafor,clint.okafor@example.com,composite deck 12x16,10617.00,2026-08-08,DECLINED,2026-08-17\nQ-3087,Gus Keene,gus.keene@example.com,bench + planter boxes,2379.00,2026-08-18,DECLINED,2026-08-30\nQ-3168,Dana Delgado,dana.delgado@example.com,second-story deck,12450.00,2026-09-18,VIEWED,\nQ-3189,Pete Chen,pete.chen@example.com,wraparound porch rail,12450.00,2026-09-15,SENT,\nQ-3052,Rhea Costa,rhea.costa@example.com,bench + planter boxes,1472.00,2026-09-06,DECLINED,2026-09-22\nQ-3163,Gus Ibarra,gus.ibarra@example.com,composite deck 12x16,11506.00,2026-09-21,SENT,\nQ-3086,Lola Mercer,lola.mercer@example.com,dock board replacement,3467.00,2026-08-23,DECLINED,2026-09-07\nQ-3114,Nadia Ibarra,nadia.ibarra@example.com,bench + planter boxes,1927.00,2026-08-29,ACCEPTED,2026-08-29\nQ-3141,Walt Okafor,walt.okafor@example.com,pergola over patio,5907.00,2026-09-11,SENT,\nQ-3092,Ellis Ibarra,ellis.ibarra@example.com,screened porch conversion,8949.00,2026-07-25,DECLINED,2026-08-01\nQ-3081,Nash Chen,nash.chen@example.com,second-story deck,12756.00,2026-07-15,DECLINED,2026-08-03\nQ-3055,Simone Nair,simone.nair@example.com,screened porch conversion,11596.00,2026-07-13,ACCEPTED,2026-07-23\nQ-3166,Rhea Eng,rhea.eng@example.com,stair rebuild + landing,2556.00,2026-10-05,VIEWED,\nQ-3084,Sofia Grimaldi,sofia.grimaldi@example.com,composite deck 12x16,7587.00,2026-09-21,DECLINED,2026-10-03\nQ-3510R,Harlan Finch,harlan.finch@example.com,screened porch conversion - rebid,7420.00,2026-10-04,SENT,\nQ-3153,Harvey Oyelaran,harvey.oyelaran@example.com,pergola over patio,6346.00,2026-09-11,VIEWED,\nQ-3149,Faye Imler,faye.imler@example.com,second-story deck,11825.00,2026-10-08,VIEWED,\nQ-3062,Sofia Okafor,sofia.okafor@example.com,dock board replacement,2295.00,2026-08-11,DECLINED,2026-08-21\nQ-3042,Clint Ibarra,clint.ibarra@example.com,deck re-stain + seal,1357.00,2026-07-16,DECLINED,2026-07-29\nQ-3041,Burt Rourke,burt.rourke@example.com,railing swap to cable,5612.00,2026-08-10,DECLINED,2026-08-22\nQ-3120,Reuben Toledo,reuben.toledo@example.com,gate + latch set,878.00,2026-07-30,ACCEPTED,2026-07-30\nQ-3074,Stan Brink,stan.brink@example.com,railing swap to cable,5537.00,2026-08-22,DECLINED,2026-09-08\nQ-3091,Nina Grimaldi,nina.grimaldi@example.com,gate + latch set,893.00,2026-07-16,DECLINED,2026-08-05\nQ-3180,Ellis Mercer,ellis.mercer@example.com,cedar privacy fence - 80 ft,5204.00,2026-09-13,SENT,\nQ-3095,Grant Dombrowski,grant.dombrowski@example.com,gate + latch set,1160.00,2026-07-24,DECLINED,2026-08-03\nQ-3082,Victor Ibarra,victor.ibarra@example.com,gate + latch set,935.00,2026-07-04,DECLINED,2026-07-21\nQ-3027,Simone Delgado,simone.delgado@example.com,bench + planter boxes,2166.00,2026-06-23,DECLINED,2026-06-26\nQ-3148,Hank Chen,hank.chen@example.com,dock board replacement,2854.00,2026-09-29,SENT,\nQ-3115,Cole Garrity,cole.garrity@example.com,railing swap to cable,5510.00,2026-08-10,ACCEPTED,2026-08-10\nQ-3100,Priya Yates,priya.yates@example.com,pergola over patio,5417.00,2026-09-07,DECLINED,2026-09-14\nQ-3071,Lola Stanton,lola.stanton@example.com,composite deck 12x16,8129.00,2026-09-08,DECLINED,2026-09-24\nQ-3104,Cole Mercer,cole.mercer@example.com,stair rebuild + landing,2428.00,2026-09-10,ACCEPTED,2026-09-10\nQ-3014,Iris Aldana,iris.aldana@example.com,railing swap to cable,6141.00,2026-07-20,DECLINED,2026-07-29\nQ-3179,Lionel Soto,lionel.soto@example.com,bench + planter boxes,1368.00,2026-09-04,SENT,\nQ-3122,Marlo Hutchins,marlo.hutchins@example.com,second-story deck with cable rail,14350.00,2026-09-12,VIEWED,\nQ-3127,Pauline Weber,pauline.weber@example.com,deck re-stain + seal,1980.00,2026-09-16,Decilned,2026-09-30\nQ-3077,Dale Dombrowski,dale.dombrowski@example.com,cedar privacy fence - 80 ft,4943.00,2026-07-29,ACCEPTED,2026-08-16\nQ-3060,Mei Brandt,mei.brandt@example.com,deck re-stain + seal,913.00,2026-09-05,DECLINED,2026-09-16\nQ-3158,Yuki Rourke,yuki.rourke@example.com,screened porch conversion,10042.00,2026-10-12,VIEWED,\nQ-3021,Gus Stanton,gus.stanton@example.com,screened porch conversion,13238.00,2026-07-29,ACCEPTED,2026-08-10\nQ-3059,Felix Soto,felix.soto@example.com,dock board replacement,2120.00,2026-09-01,ACCEPTED,2026-09-09\nQ-3019,Ellis Aldana,ellis.aldana@example.com,second-story deck,11853.00,2026-07-01,DECLINED,2026-07-09\nQ-3205,Carla Delgado,carla.delgado@example.com,composite deck 12x16,9190.00,2026-10-15,VIEWED,\nQ-3049,Yuki Delgado,yuki.delgado@example.com,cedar privacy fence - 80 ft,7156.00,2026-09-01,ACCEPTED,2026-09-09\nQ-3200,Margo Imler,margo.imler@example.com,railing swap to cable,3717.00,2026-09-11,VIEWED,\nQ-3073,Faye Yates,faye.yates@example.com,screened porch conversion,8910.00,2026-09-15,DECLINED,2026-09-30\nQ-3051,Pete Stanton,pete.stanton@example.com,composite deck 12x16,8401.00,2026-09-10,DECLINED,2026-09-18\nQ-3010,Jade Yates,jade.yates@example.com,pergola over patio,3958.00,2026-09-05,DECLINED,2026-09-09\nQ-3146,Dale Soto,dale.soto@example.com,gate + latch set,838.00,2026-09-22,VIEWED,\nQ-3036,Lena Jaffe,lena.jaffe@example.com,screened porch conversion,9921.00,2026-06-25,DECLINED,2026-06-29\nQ-3186,Yuki Imler,yuki.imler@example.com,composite deck 12x16,9529.00,2026-10-08,SENT,\nQ-3069,Mei Ibarra,mei.ibarra@example.com,screened porch conversion,12075.00,2026-08-12,ACCEPTED,2026-08-29\nQ-3160,Victor Toledo,victor.toledo@example.com,composite deck 12x16,8956.00,2026-09-19,VIEWED,\nQ-3176,Opal Abara,opal.abara@example.com,stair rebuild + landing,2882.00,2026-09-07,VIEWED,\nQ-3053,Pete Holt,pete.holt@example.com,railing swap to cable,5313.00,2026-07-15,DECLINED,2026-07-30\nQ-3017,Sofia Soto,sofia.soto@example.com,stair rebuild + landing,4090.00,2026-07-17,ACCEPTED,2026-07-23\nQ-3106,Faye Brandt,faye.brandt@example.com,gate + latch set,1174.00,2026-09-17,ACCEPTED,2026-09-17\nQ-3143,Dana Eng,dana.eng@example.com,gate + latch set,1208.00,2026-10-10,SENT,\nQ-3150,Harvey Jaffe,harvey.jaffe@example.com,screened porch conversion,8825.00,2026-10-13,SENT,\nQ-3181,Walt Garrity,walt.garrity@example.com,screened porch conversion,12450.00,2026-10-16,VIEWED,\nQ-3102,Boyd Okafor,boyd.okafor@example.com,wraparound porch rail,10370.00,2026-06-28,DECLINED,2026-07-14\nQ-3012,Lola Jaffe,lola.jaffe@example.com,cedar privacy fence - 80 ft,5566.00,2026-08-22,ACCEPTED,2026-08-26\nQ-3005,Troy Costa,troy.costa@example.com,composite deck 12x16,10813.00,2026-08-08,ACCEPTED,2026-08-14\nQ-3054,Carla Abara,carla.abara@example.com,pergola over patio,6643.00,2026-08-13,DECLINED,2026-08-21\nQ-3171,Vera Brandt,vera.brandt@example.com,deck re-stain + seal,1099.00,2026-09-23,VIEWED,\nQ-3124,Ray Castellano,ray.castellano@example.com,wraparound porch rail,12900.00,2026-09-05,SENT,\nQ-3025,Pam Lindqvist,pam.lindqvist@example.com,gate + latch set,1236.00,2026-08-24,DECLINED,2026-09-02\nQ-3197,Carla Costa,carla.costa@example.com,second-story deck,12450.00,2026-10-12,SENT,\nQ-3039,Carla Nair,carla.nair@example.com,railing swap to cable,4733.00,2026-06-28,ACCEPTED,2026-07-09\nQ-3207,Carla Jaffe,carla.jaffe@example.com,bench + planter boxes,2120.00,2026-10-11,VIEWED,\nQ-3008,Edie Stanton,edie.stanton@example.com,stair rebuild + landing,4269.00,2026-08-23,ACCEPTED,2026-08-26\nQ-3203,Pam Whitaker,pam.whitaker@example.com,deck re-stain + seal,1832.00,2026-09-19,VIEWED,\nQ-3128,Everett Marsh,everett.marsh@example.com,pergola over patio,5120.00,2026-08-25,SENT,\nQ-3109,Gus Whitaker,gus.whitaker@example.com,deck re-stain + seal,2357.00,2026-08-23,ACCEPTED,2026-08-23\nQ-3022,Ellis Holt,ellis.holt@example.com,gate + latch set,846.00,2026-07-24,ACCEPTED,2026-08-01\nQ-3097,Clint Nair,clint.nair@example.com,bench + planter boxes,1929.00,2026-09-15,ACCEPTED,2026-09-23\nQ-3156,Opal Keene,opal.keene@example.com,composite deck 12x16,11050.00,2026-09-25,SENT,\nQ-3023,Nina Kowalski,nina.kowalski@example.com,pergola over patio,4765.00,2026-06-28,ACCEPTED,2026-07-01\nQ-3009,Edie Aldana,edie.aldana@example.com,cedar privacy fence - 80 ft,6603.00,2026-07-07,DECLINED,2026-07-12\nQ-3047,Walt Brandt,walt.brandt@example.com,composite deck 12x16,10648.00,2026-07-05,DECLINED,2026-07-12\nQ-3116,Sofia Chen,sofia.chen@example.com,bench + planter boxes,2338.00,2026-07-11,ACCEPTED,2026-07-11\nQ-3126,Corinne Vasquez,corinne.vasquez@example.com,cedar privacy fence - 80 ft,6160.00,2026-09-28,VIEWED,\nQ-3133,Cole Fox,cole.fox@example.com,dock board replacement,3792.00,2026-10-06,SENT,\nQ-3194,Ada Kowalski,ada.kowalski@example.com,screened porch conversion,9626.00,2026-09-09,SENT,\nQ-3510,Harlan Finch,harlan.finch@example.com,screened porch conversion,6850.00,2026-09-20,VIEWED,\nQ-3131,Pete Soto,pete.soto@example.com,pergola over patio,5700.00,2026-09-07,VIEWED,\nQ-3136,Nadia Pruitt,nadia.pruitt@example.com,bench + planter boxes,1394.00,2026-10-09,VIEWED,\nQ-3184,Faye Dombrowski,faye.dombrowski@example.com,composite deck 12x16,8507.00,2026-09-25,SENT,\nQ-3096,Boyd Toledo,boyd.toledo@example.com,second-story deck,12154.00,2026-07-23,DECLINED,2026-08-11\nQ-3138,Clint Garrity,clint.garrity@example.com,gate + latch set,929.00,2026-09-11,VIEWED,\nQ-3139,Priya Abara,priya.abara@example.com,composite deck 12x16,11318.00,2026-09-06,VIEWED,\nQ-3079,Miles Yates,miles.yates@example.com,wraparound porch rail,11842.00,2026-06-28,DECLINED,2026-07-14\nQ-3064,Priya Stanton,priya.stanton@example.com,dock board replacement,2312.00,2026-08-20,ACCEPTED,2026-08-28\nQ-3112,Hank Soto,hank.soto@example.com,gate + latch set,746.00,2026-08-04,ACCEPTED,2026-08-04\nQ-4101,Gideon Sparks,gideon.sparks@example.com,dock board replacement,call to discuss,2026-10-07,SENT,\nQ-4102,Ruth Calloway,ruth.calloway@example.com,gate + latch set,860.00,2026-13-02,SENT,\nQ-3122,Marlo Hutchins,marlo.hutchins@example.com,second-story deck with cable rail,14350.00,2026-09-12,VIEWED,\n";
+const SAMPLE_A = "Date,Quote,Direction,Type,Note\n2026-06-24,Q-3027,OUT,text,checked in on timing\n2026-06-28,Q-3036,IN,call,asked if the price is firm\n2026-06-28,Q-3036,OUT,email,called - spoke briefly\n2026-06-29,Q-3023,IN,text,asked about permits\n2026-06-30,Q-3023,OUT,email,called - spoke briefly\n2026-07-01,Q-3030,OUT,email,emailed the quote again\n2026-07-01,Q-3039,OUT,email,followed up by email\n2026-07-04,Q-3019,OUT,text,left a voicemail\n2026-07-04,Q-3023,OUT,text,called - spoke briefly\n2026-07-04,Q-3030,OUT,text,followed up by email\n2026-07-05,Q-3039,OUT,text,followed up by email\n2026-07-06,Q-3019,OUT,email,called - spoke briefly\n2026-07-07,Q-3030,IN,email,asked about start date\n2026-07-09,Q-3039,IN,text,asked if the price is firm\n2026-07-09,Q-3047,OUT,text,texted to check in\n2026-07-10,Q-3009,IN,call,asked about start date\n2026-07-10,Q-3009,OUT,call,left a voicemail\n2026-07-12,Q-3009,OUT,call,emailed the quote again\n2026-07-12,Q-3079,OUT,call,texted to check in\n2026-07-14,Q-3082,OUT,text,called - spoke briefly\n2026-07-15,Q-3079,OUT,email,left a voicemail\n2026-07-18,Q-3082,OUT,call,called - spoke briefly\n2026-07-19,Q-3017,OUT,email,called - spoke briefly\n2026-07-20,Q-3053,OUT,text,called - spoke briefly\n2026-07-20,Q-3055,OUT,call,followed up by email\n2026-07-21,Q-3014,OUT,text,checked in on timing\n2026-07-22,Q-3053,OUT,call,emailed the quote again\n2026-07-23,Q-3042,OUT,email,left a voicemail\n2026-07-25,Q-3014,OUT,email,left a voicemail\n2026-07-25,Q-3022,OUT,text,left a voicemail\n2026-07-26,Q-3081,OUT,text,texted to check in\n2026-07-27,Q-3042,IN,text,asked about start date\n2026-07-29,Q-3053,IN,text,replied - still deciding\n2026-07-30,Q-3022,OUT,text,emailed the quote again\n2026-08-01,Q-3021,OUT,text,followed up by email\n2026-08-03,Q-3037,OUT,call,left a voicemail\n2026-08-03,Q-3081,IN,call,said they are comparing bids\n2026-08-04,Q-3021,OUT,text,called - spoke briefly\n2026-08-06,Q-3066,OUT,call,called - spoke briefly\n2026-08-06,Q-3077,OUT,call,checked in on timing\n2026-08-08,Q-3037,OUT,email,checked in on timing\n2026-08-09,Q-3034,OUT,text,emailed the quote again\n2026-08-09,Q-3066,OUT,text,followed up by email\n2026-08-10,Q-3005,OUT,text,checked in on timing\n2026-08-11,Q-3011,OUT,call,emailed the quote again\n2026-08-13,Q-3005,OUT,email,checked in on timing\n2026-08-14,Q-3034,OUT,email,left a voicemail\n2026-08-15,Q-3034,IN,call,said they are comparing bids\n2026-08-15,Q-3077,IN,call,replied - still deciding\n2026-08-16,Q-3011,OUT,email,texted to check in\n2026-08-16,Q-3041,OUT,email,called - spoke briefly\n2026-08-17,Q-3062,OUT,call,left a voicemail\n2026-08-20,Q-3054,OUT,text,called - spoke briefly\n2026-08-20,Q-3054,IN,text,said they are comparing bids\n2026-08-20,Q-3069,OUT,email,checked in on timing\n2026-08-21,Q-3062,IN,email,asked about start date\n2026-08-24,Q-3012,OUT,text,called - spoke briefly\n2026-08-24,Q-3054,OUT,call,texted to check in\n2026-08-25,Q-3008,OUT,call,called - spoke briefly\n2026-08-26,Q-3025,OUT,call,called - spoke briefly\n2026-08-26,Q-3058,OUT,email,followed up by email\n2026-08-27,Q-3064,OUT,text,left a voicemail\n2026-08-27,Q-3069,IN,text,replied - still deciding\n2026-08-28,Q-3008,OUT,email,called - spoke briefly\n2026-08-31,Q-3033,OUT,call,checked in on timing\n2026-09-02,Q-3025,IN,call,asked if the price is firm\n2026-09-02,Q-3074,OUT,call,texted to check in\n2026-09-05,Q-3059,OUT,text,called - spoke briefly\n2026-09-05,Q-3074,OUT,call,checked in on timing\n2026-09-06,Q-3010,OUT,call,emailed the quote again\n2026-09-07,Q-3033,IN,text,asked about material options\n2026-09-07,Q-3049,OUT,call,texted to check in\n2026-09-07,Q-3049,IN,email,asked about material options\n2026-09-09,Q-3010,IN,text,said they are comparing bids\n2026-09-09,Q-3059,IN,call,asked about start date\n2026-09-10,Q-3049,OUT,text,emailed the quote again\n2026-09-12,Q-3052,OUT,email,left a voicemail\n2026-09-12,Q-3060,OUT,call,called - spoke briefly\n2026-09-14,Q-3060,OUT,text,called - spoke briefly\n2026-09-16,Q-3051,OUT,email,texted to check in\n2026-09-16,Q-3194,OUT,text,called - spoke briefly\n2026-09-18,Q-3045,OUT,call,emailed the quote again\n2026-09-18,Q-3174,OUT,text,emailed the quote again\n2026-09-19,Q-3071,OUT,text,left a voicemail\n2026-09-19,Q-3180,OUT,text,called - spoke briefly\n2026-09-20,Q-3052,IN,email,replied - still deciding\n2026-09-21,Q-3003,OUT,email,texted to check in\n2026-09-23,Q-3160,OUT,call,left a voicemail\n2026-09-24,Q-3071,OUT,call,left a voicemail\n2026-09-24,Q-3073,OUT,email,left a voicemail\n2026-09-24,Q-3124,OUT,email,checked in on timing\n2026-09-26,Q-3045,IN,text,asked about permits\n2026-09-27,Q-3073,OUT,email,checked in on timing\n2026-09-27,Q-3146,OUT,call,checked in on timing\n2026-09-28,Q-3191,OUT,email,called - spoke briefly\n2026-09-30,Q-3084,OUT,call,emailed the quote again\n2026-10-02,Q-3148,IN,text,asked if the price is firm\n2026-10-03,Q-3148,OUT,call,emailed the quote again\n2026-10-04,Q-3510R,OUT,email,sent the rebid with the wider stairs\n2026-10-07,Q-3191,IN,text,asked about material options\n2026-10-09,Q-3126,IN,email,asked which stain colors come with the mid grade\n2026-10-13,Q-3136,OUT,text,texted to check in\n2026-10-13,Q-9999,OUT,email,no such quote in the export\n2026-10-14,Q-3104,SENT?,email,direction mangled\n2026-10-15,Q-3124,OUT,call,called - spoke briefly - he asked for the week to think\n2026-10-16,Q-3207,IN,email,asked if cedar is an option\n";
+const $=id=>document.getElementById(id);
+const money=c=>(c<0?"-$":"$")+Math.abs(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+let LAST=null;
+function settings(){return {nudgeDays:+$("s_nudge").value||4,deadDays:+$("s_dead").value||45,topN:+$("s_top").value||8,tone:$("s_tone").value};}
+function run(){
+  const q=$("qcsv").value,a=$("acsv").value;
+  if(!q.trim()||!a.trim()){alert("Paste both exports (or load the sample).");return;}
+  const S=settings();
+  const R=window.FM.analyze(q,a,S); LAST=R;
+  $("out").style.display="block";
+  $("asof").textContent="as of "+R.todayIso+" (the newest date in your files)";
+  const b=$("banner");
+  if(!R.recon.trusted){b.style.display="block";
+    b.textContent="DO NOT TRUST THIS PAGE — "+(R.recon.rowsTie&&R.recon.moneyTie?("too many rows refused ("+R.recon.refusedShare+"%). Fix the export and run it again."):"the self-audit does not tie. Fix the export and run it again.");}
+  else b.style.display="none";
+  $("t_nudge").textContent=money(R.money.nudge);
+  $("t_nudge_s").textContent=R.nudge.length+" quotes, last word was yours, "+S.nudgeDays+"+ days quiet";
+  $("t_ans").textContent=String(R.answerFirst.length);
+  $("t_ans_s").textContent=money(R.money.answerFirst)+" waiting on YOUR reply";
+  $("t_open").textContent=money(R.money.open);
+  $("t_open_s").textContent=R.counts.open+" open quotes ("+R.counts.superseded+" superseded not counted)";
+  $("t_dead").textContent=money(R.money.dead);
+  $("t_dead_s").textContent=R.dead.length+" quotes quiet "+S.deadDays+"+ days";
+  $("answerT").innerHTML=R.answerFirst.map(x=>`<tr><td>${esc(x.customer)}</td><td>${esc(x.job)}</td><td class="n">${money(x.amount)}</td><td class="n days ${x.daysQuiet>=5?"late":""}">${x.daysQuiet} d</td><td class="muted">${esc(x.note)}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nobody is waiting on you. Rare air.</td></tr>`;
+  const show=R.nudge.slice(0,S.topN);
+  $("nshow").textContent="showing "+show.length+" of "+R.nudge.length;
+  $("nudgeT").innerHTML=show.map((x,i)=>`<tr class="qrow" data-i="${i}"><td>${esc(x.customer)}</td><td>${esc(x.job)}</td><td class="n">${money(x.amount)}</td><td class="n days ${x.daysQuiet>=14?"late":""}">${x.daysQuiet} d</td><td class="n muted">${x.sentLabel}</td></tr><tr><td colspan="5" style="border:0;padding:0"><div class="draft" id="d${i}"><b>draft — copy it, change it, send it yourself</b>${esc(x.draft)}</div></td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nothing needs a nudge at this window.</td></tr>`;
+  document.querySelectorAll("tr.qrow").forEach(tr=>tr.addEventListener("click",()=>{const d=$("d"+tr.dataset.i);d.style.display=d.style.display==="block"?"none":"block";}));
+  $("winwhy").textContent="Your own decided quotes, grouped by how fast the first follow-up went out. Decided-same-day quotes ("+R.counts.excludedSameDay+") are left out — they never needed one. Pool: "+R.winPool+" quotes.";
+  $("prov").style.display=R.winProvisional?"inline-block":"none";
+  $("winRows").innerHTML=R.winBuckets.map(w=>`<div class="row"><div>${w.label}</div><div class="barw"><div class="fill" style="width:${w.rate===null?0:w.rate}%"></div></div><div class="pct">${w.rate===null?"—":w.rate+"% won"} <span class="muted">(${w.won}/${w.total})</span></div></div>`).join("");
+  $("ageT").innerHTML=R.buckets.map(x=>`<tr><td>${x.label} days</td><td class="n">${x.count}</td><td class="n">${money(x.total)}</td></tr>`).join("");
+  $("deadwhy").textContent=R.dead.length?("Quiet for "+S.deadDays+"+ days. Not deleted — just out of the daily list. One honest 'should I close this out?' note is worth more than a fourth nudge."):"Nothing has gone cold at this window.";
+  $("deadT").innerHTML=R.dead.map(x=>`<tr><td>${esc(x.customer)}</td><td>${esc(x.job)}</td><td class="n">${money(x.amount)}</td><td class="n days late">${x.daysQuiet} d</td></tr>`).join("");
+  const refRows=R.refused.map(r=>`<tr><td>quotes.csv</td><td class="n">${r.line}</td><td>${esc(r.id)}</td><td>${esc(r.reason)}</td></tr>`)
+    .concat(R.actRefused.map(r=>`<tr><td>activity.csv</td><td class="n">${r.line}</td><td>${esc(r.id)}</td><td>${esc(r.reason)}</td></tr>`))
+    .concat(R.superseded.map(s=>`<tr><td>quotes.csv</td><td class="n">—</td><td>${esc(s.id)}</td><td>superseded by ${esc(s.by)} (${money(s.amount)} kept out of the pipeline)</td></tr>`));
+  $("refusedT").innerHTML=refRows.join("")||`<tr><td colspan="4" class="muted">Nothing refused.</td></tr>`;
+  const rc=R.recon;
+  $("recon").innerHTML=
+   `self-audit, run every time\n`+
+   `rows   ${rc.quoteRows} in = ${rc.open} open + ${rc.won} won + ${rc.lost} lost + ${rc.superseded} superseded + ${rc.refused} refused  <span class="${rc.rowsTie?"ok":"bad"}">${rc.rowsTie?"ties":"DOES NOT TIE"}</span>\n`+
+   `money  ${money(rc.moneyIn)} parsed = ${money(LAST.money.open)} open + ${money(LAST.money.won)} won + ${money(LAST.money.lost)} lost + ${money(LAST.money.superseded)} superseded  <span class="${rc.moneyTie?"ok":"bad"}">${rc.moneyTie?"to the cent":"DOES NOT TIE"}</span>\n`+
+   `refused ${rc.refusedShare}% of quote rows  <span class="${rc.refusedShare<=5?"ok":"bad"}">${rc.refusedShare<=5?"within tolerance":"over 5% — do not trust"}</span>`;
+  window.__done=true;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+$("sample").addEventListener("click",()=>{$("qcsv").value=SAMPLE_Q;$("acsv").value=SAMPLE_A;$("fict").style.display="inline-block";window.__done=false;run();});
+$("go").addEventListener("click",()=>{window.__done=false;run();});
+for(const id of ["s_nudge","s_dead","s_top","s_tone"]) $(id).addEventListener("change",()=>{if(LAST){window.__done=false;run();}});
+$("dl").addEventListener("click",()=>{
+  if(!LAST){alert("Run it first.");return;}
+  const rows=[["Customer","Email_on_file","Job","Quote","Sent","DaysQuiet","Draft"]].concat(
+    LAST.nudge.map(x=>[x.customer,"",x.job,(x.amount/100).toFixed(2),x.sentLabel,x.daysQuiet,x.draft]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const b=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download="nudge_today.csv";a.click();URL.revokeObjectURL(u);
+});
+window.__loaded=true;
+</script></body></html>
+
